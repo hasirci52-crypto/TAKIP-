@@ -762,7 +762,7 @@
                 <button class="btn btn-outline btn-sm" onclick="closePriceModal()">❌ Kapat</button>
             </div>
             <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
-                Genel fiyatlar, Havale fiyatları, kur, indirimli ve KDV oranlarını buradan ayarlayabilirsiniz.
+                Genel fiyatlar, Dilme Sac Havale fiyatları, kur, indirimli ve KDV oranlarını buradan ayarlayabilirsiniz.
             </p>
 
             <div style="margin-bottom: 20px; background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid var(--border-color); display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px;">
@@ -884,14 +884,13 @@
                 </div>
             </div>
 
-            <h4 style="margin-bottom: 10px;">Diğer Ürün Fiyatları (Genel & Havale)</h4>
+            <h4 style="margin-bottom: 10px;">Diğer Ürün Fiyatları</h4>
             <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
                 <table id="priceTableInputs">
                     <thead>
                         <tr>
                             <th>Ürün İsmi</th>
-                            <th>Genel Fiyat ($/₺ - Ton/KG)</th>
-                            <th>Havale Fiyatı ($/₺ - Ton/KG)</th>
+                            <th>Fiyat ($/₺ - Ton/KG)</th>
                         </tr>
                     </thead>
                     <tbody id="priceTableBody">
@@ -1088,7 +1087,6 @@
                 kdvRate: 0,
                 prices: {},
                 dilmePrices: {},
-                havalePrices: {},
                 havaleDilmePrices: {}
             };
         });
@@ -1147,33 +1145,32 @@
             const kdvRate = globalPrices.kdvRate || 0;
             const prices = globalPrices.prices || {};
             const dilmePrices = globalPrices.dilmePrices || {};
-            const havalePrices = globalPrices.havalePrices || {};
             const havaleDilmePrices = globalPrices.havaleDilmePrices || {};
 
-            let generalObj = { val: 0, cur: 'USD', unit: 'TON' };
-            let havaleObj = { val: 0, cur: 'USD', unit: 'TON' };
+            const kg = Number(prod.agirlik) || 0;
             const kalStr = (prod.kalinlik !== null && prod.kalinlik !== undefined && prod.kalinlik !== '') ? prod.kalinlik : '-';
 
+            let generalObj = { val: 0, cur: 'USD', unit: 'TON' };
             if (prod.name === "DİLME SAC" && kalStr !== '-') {
                 generalObj = lookupDilmePrice(kalStr, dilmePrices);
-                havaleObj = lookupDilmePrice(kalStr, havaleDilmePrices);
             } else {
                 const pObj = prices[prod.name];
                 if (pObj) {
                     generalObj = (typeof pObj === 'object') ? pObj : { val: pObj, cur: 'USD', unit: 'TON' };
                 }
-                const hObj = havalePrices[prod.name];
-                if (hObj) {
-                    havaleObj = (typeof hObj === 'object') ? hObj : { val: hObj, cur: 'USD', unit: 'TON' };
-                }
             }
 
-            const kg = Number(prod.agirlik) || 0;
             const yalinTL = computeLineTL(kg, generalObj, exRate);
             const indirimliTL = yalinTL * (1 + (cashRate / 100));
             const tekCekimTL = yalinTL * (1 + (kdvRate / 100));
-            const rawHavaleTL = computeLineTL(kg, havaleObj, exRate);
-            const havaleTL = rawHavaleTL * (1 + (kdvRate / 100));
+
+            let havaleTL = tekCekimTL;
+            if (prod.name === "DİLME SAC" && kalStr !== '-') {
+                const havaleObj = lookupDilmePrice(kalStr, havaleDilmePrices);
+                const rawHavaleTL = computeLineTL(kg, havaleObj, exRate);
+                havaleTL = rawHavaleTL * (1 + (kdvRate / 100));
+            }
+
             const taksitliTL = tekCekimTL * 1.07;
 
             return {
@@ -1340,7 +1337,7 @@
 
             const ws = XLSX.utils.aoa_to_sheet(rows);
 
-            // Sütun genişlikleri (%10 daha daraltılmış)
+            // Sütun genişlikleri (%25 küçültülmüş)
             const baseWidths = [16, 30, 24, 26, 18, 20, 20, 20, 20, 26];
             ws["!cols"] = baseWidths.map(w => ({ wch: Math.max(8, Math.round(w * 1.17 * 0.75 * 0.90)) }));
 
@@ -1437,7 +1434,6 @@
 
             const tbody = document.getElementById("priceTableBody");
             const currentPrices = globalPrices.prices || {};
-            const currentHavalePrices = globalPrices.havalePrices || {};
             
             tbody.innerHTML = standardProductsList.map(prod => {
                 const pObj = currentPrices[prod] || {};
@@ -1445,17 +1441,12 @@
                 const pCur = pObj.cur || "USD";
                 const pUnit = pObj.unit || "TON";
 
-                const hObj = currentHavalePrices[prod] || {};
-                const hVal = hObj.val !== undefined ? hObj.val : (typeof hObj === 'number' ? hObj : "");
-                const hCur = hObj.cur || "USD";
-                const hUnit = hObj.unit || "TON";
-
                 return `
                     <tr>
                         <td><strong>${prod}</strong></td>
                         <td>
                             <div class="price-input-row">
-                                <input type="number" class="price-input-val" data-product="${prod}" value="${pVal}" placeholder="Genel" step="any">
+                                <input type="number" class="price-input-val" data-product="${prod}" value="${pVal}" placeholder="Fiyat" step="any">
                                 <select class="price-input-cur" data-product="${prod}">
                                     <option value="USD" ${pCur === 'USD' ? 'selected' : ''}>$</option>
                                     <option value="TL" ${pCur === 'TL' ? 'selected' : ''}>₺</option>
@@ -1463,19 +1454,6 @@
                                 <select class="price-input-unit" data-product="${prod}">
                                     <option value="TON" ${pUnit === 'TON' ? 'selected' : ''}>Ton</option>
                                     <option value="KG" ${pUnit === 'KG' ? 'selected' : ''}>KG</option>
-                                </select>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="price-input-row">
-                                <input type="number" class="havale-input-val" data-product="${prod}" value="${hVal}" placeholder="Havale" step="any">
-                                <select class="havale-input-cur" data-product="${prod}">
-                                    <option value="USD" ${hCur === 'USD' ? 'selected' : ''}>$</option>
-                                    <option value="TL" ${hCur === 'TL' ? 'selected' : ''}>₺</option>
-                                </select>
-                                <select class="havale-input-unit" data-product="${prod}">
-                                    <option value="TON" ${hUnit === 'TON' ? 'selected' : ''}>Ton</option>
-                                    <option value="KG" ${hUnit === 'KG' ? 'selected' : ''}>KG</option>
                                 </select>
                             </div>
                         </td>
@@ -1521,7 +1499,6 @@
 
             const valInputs = document.querySelectorAll(".price-input-val");
             const newPrices = {};
-            const newHavalePrices = {};
 
             valInputs.forEach(inp => {
                 const prodName = inp.getAttribute("data-product");
@@ -1532,15 +1509,6 @@
                     cur: curSel,
                     unit: unitSel
                 };
-
-                const hInp = document.querySelector(`.havale-input-val[data-product="${prodName}"]`);
-                const hCurSel = document.querySelector(`.havale-input-cur[data-product="${prodName}"]`).value;
-                const hUnitSel = document.querySelector(`.havale-input-unit[data-product="${prodName}"]`).value;
-                newHavalePrices[prodName] = {
-                    val: parseFloat(hInp.value) || 0,
-                    cur: hCurSel,
-                    unit: hUnitSel
-                };
             });
 
             const settingsData = {
@@ -1549,13 +1517,12 @@
                 kdvRate: kdvRate,
                 dilmePrices: dilmePrices,
                 prices: newPrices,
-                havaleDilmePrices: havaleDilmePrices,
-                havalePrices: newHavalePrices
+                havaleDilmePrices: havaleDilmePrices
             };
 
             set(ref(db, "ayarlar"), settingsData)
                 .then(() => {
-                    showAlert("Başarılı", "Fiyatlar, havale fiyatları, kur, birimler ve oranlar başarıyla kaydedildi.");
+                    showAlert("Başarılı", "Fiyatlar, Dilme Sac havale fiyatları, kur, birimler ve oranlar başarıyla kaydedildi.");
                     closePriceModal();
                 })
                 .catch(err => {
