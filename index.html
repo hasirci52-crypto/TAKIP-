@@ -1061,6 +1061,15 @@
             return new Date().toISOString().split('T')[0];
         }
 
+        function formatTurkishDateText(dateStr) {
+            if (!dateStr) return '-';
+            const parts = String(dateStr).split('-');
+            if (parts.length === 3) {
+                return `${parts[2]}.${parts[1]}.${parts[0]}`;
+            }
+            return String(dateStr);
+        }
+
         document.getElementById("historyDateFilter").value = getTodayDateString();
 
         // FIREBASE'DEN CANLI VERİ VE FİYATLARI DİNLEME
@@ -1264,14 +1273,20 @@
                 return `"${str}"`;
             };
 
-            const formatNum = (n) => (Number(n) || 0).toFixed(2).replace('.', ',');
+            const formatMoneyTr = (n) => (Number(n) || 0).toLocaleString('tr-TR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            const formatKalinlikTr = (k) => {
+                if (k === null || k === undefined || k === '') return '-';
+                return String(k).replace('.', ',');
+            };
 
             const headers = [
                 "Tarih",
                 "Saat",
-                "Durum",
                 "Müşteri Firma",
-                "Araç Plakası",
                 "Müşteri Temsilcisi",
                 "Ürün İsmi",
                 "En (mm)",
@@ -1289,9 +1304,9 @@
             let dayTotalTekCekim = 0;
             let dayTotalHavale = 0;
             let dayTotalTaksitli = 0;
+            const dateDisplay = ` ${formatTurkishDateText(targetDate)} `;
 
             list.forEach((s) => {
-                const durumText = s.printed ? "Yazdırıldı" : "Beklemede";
                 const prods = s.products && s.products.length > 0 ? s.products : [{ name: '-', en: '', kalinlik: '', agirlik: s.totalKg || 0 }];
                 prods.forEach((p) => {
                     const kg = Number(p.agirlik) || 0;
@@ -1304,31 +1319,29 @@
                     dayTotalTaksitli += pay.taksitliTL;
 
                     lines.push([
-                        s.dateStr || targetDate,
+                        dateDisplay,
                         s.timeStr || '-',
-                        durumText,
                         s.firma || '-',
-                        s.plaka || '-',
                         s.temsilci || '-',
                         p.name || '-',
                         p.en || '-',
-                        p.kalinlik || '-',
-                        kg.toString().replace('.', ','),
-                        formatNum(pay.indirimliTL),
-                        formatNum(pay.tekCekimTL),
-                        formatNum(pay.havaleTL),
-                        formatNum(pay.taksitliTL)
+                        formatKalinlikTr(p.kalinlik),
+                        kg.toLocaleString('tr-TR'),
+                        formatMoneyTr(pay.indirimliTL),
+                        formatMoneyTr(pay.tekCekimTL),
+                        formatMoneyTr(pay.havaleTL),
+                        formatMoneyTr(pay.taksitliTL)
                     ].map(escapeCsv).join(";"));
                 });
             });
 
             lines.push([
-                "", "", "", "", "", "", "", "", "GENEL TOPLAM",
-                dayTotalKg.toString().replace('.', ','),
-                formatNum(dayTotalIndirimli),
-                formatNum(dayTotalTekCekim),
-                formatNum(dayTotalHavale),
-                formatNum(dayTotalTaksitli)
+                dateDisplay, "", "", "", "", "", "",
+                `GENEL TOPLAM: ${dayTotalKg.toLocaleString('tr-TR')} KG`,
+                formatMoneyTr(dayTotalIndirimli),
+                formatMoneyTr(dayTotalTekCekim),
+                formatMoneyTr(dayTotalHavale),
+                formatMoneyTr(dayTotalTaksitli)
             ].map(escapeCsv).join(";"));
 
             const csvContent = "\uFEFF" + lines.join("\r\n");
@@ -1584,13 +1597,6 @@
 
             document.getElementById("calcTitle").textContent = `${item.firma} - ${item.plaka} Fiyat Hesaplama`;
 
-            const exRate = globalPrices.exchangeRate || 0;
-            const cashRate = globalPrices.cashRate || 0;
-            const kdvRate = globalPrices.kdvRate || 0;
-            const prices = globalPrices.prices || {};
-            const dilmePrices = globalPrices.dilmePrices || {};
-            const havalePrices = globalPrices.havalePrices || {};
-            const havaleDilmePrices = globalPrices.havaleDilmePrices || {};
             const itemsToCalc = item.products || [];
 
             const groupedMap = new Map();
@@ -1622,36 +1628,12 @@
             let rowsHtml = '';
 
             groupedList.forEach((prod, idx) => {
-                let generalObj = { val: 0, cur: 'USD', unit: 'TON' };
-                let havaleObj = { val: 0, cur: 'USD', unit: 'TON' };
+                const pay = calculateProductPaymentAmounts(prod);
 
-                if (prod.name === "DİLME SAC" && prod.kalinlik !== '-') {
-                    generalObj = lookupDilmePrice(prod.kalinlik, dilmePrices);
-                    havaleObj = lookupDilmePrice(prod.kalinlik, havaleDilmePrices);
-                } else {
-                    const pObj = prices[prod.name];
-                    if (pObj) {
-                        generalObj = (typeof pObj === 'object') ? pObj : { val: pObj, cur: 'USD', unit: 'TON' };
-                    }
-                    const hObj = havalePrices[prod.name];
-                    if (hObj) {
-                        havaleObj = (typeof hObj === 'object') ? hObj : { val: hObj, cur: 'USD', unit: 'TON' };
-                    }
-                }
-
-                const yalinTL = computeLineTL(prod.agirlik, generalObj, exRate);
-                const lineIndirimliTL = yalinTL * (1 + (cashRate / 100));
-                const lineTekCekimTL = yalinTL * (1 + (kdvRate / 100));
-
-                const rawHavaleTL = computeLineTL(prod.agirlik, havaleObj, exRate);
-                const lineHavaleTL = rawHavaleTL * (1 + (kdvRate / 100));
-
-                const lineTaksitliTL = lineTekCekimTL * 1.07;
-
-                totalIndirimliTL += lineIndirimliTL;
-                totalTekCekimTL += lineTekCekimTL;
-                totalHavaleTL += lineHavaleTL;
-                totalTaksitliTL += lineTaksitliTL;
+                totalIndirimliTL += pay.indirimliTL;
+                totalTekCekimTL += pay.tekCekimTL;
+                totalHavaleTL += pay.havaleTL;
+                totalTaksitliTL += pay.taksitliTL;
 
                 const kalemBadge = prod.kalemAdedi > 1 
                     ? `<span style="background:#dbeafe; color:#1e40af; font-size:0.75rem; padding:2px 6px; border-radius:10px; margin-left:4px; font-weight:bold;">${prod.kalemAdedi} Kalem Birleştirildi</span>` 
@@ -1666,10 +1648,10 @@
                             ${kalemBadge}
                         </td>
                         <td><strong>${prod.agirlik.toLocaleString('tr-TR')} KG</strong></td>
-                        <td>₺${lineIndirimliTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-                        <td><strong>₺${lineTekCekimTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></td>
-                        <td>₺${lineHavaleTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-                        <td>₺${lineTaksitliTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td>₺${pay.indirimliTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td><strong>₺${pay.tekCekimTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></td>
+                        <td>₺${pay.havaleTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td>₺${pay.taksitliTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                     </tr>
                 `;
             });
