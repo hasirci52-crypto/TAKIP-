@@ -664,9 +664,10 @@
         </div>
 
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid var(--border-color);">
-            <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                 <label style="font-weight: 600; font-size: 0.9rem;">Tarih Seç:</label>
                 <input type="date" id="historyDateFilter" onchange="renderHistoryList()">
+                <button type="button" class="btn btn-primary btn-sm" onclick="promptReportPassword()">📊 Raporla</button>
             </div>
 
             <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);">
@@ -685,6 +686,42 @@
 
     <!-- GİZLİ YAZDIRMA ALANI -->
     <div id="printArea"></div>
+
+    <!-- RAPORLA ŞİFRE MODALI (ŞİFRE: 20) -->
+    <div class="modal-overlay" id="reportAuthModal">
+        <div class="modal-box">
+            <div class="modal-title">🔒 Rapor Şifresi</div>
+            <div class="modal-desc">Rapor ekranını açmak ve Excel çıktısı almak için lütfen şifreyi giriniz:</div>
+            <div class="form-group" style="margin-bottom: 16px;">
+                <input type="password" id="reportAuthPasswordInput" placeholder="Şifre" maxlength="10" style="text-align: center; font-size: 1.2rem; letter-spacing: 3px;" onkeydown="if(event.key === 'Enter') verifyReportPassword()">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeReportAuthModal()">Vazgeç</button>
+                <button class="btn btn-primary" onclick="verifyReportPassword()">Giriş Yap</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DETAYLI RAPOR VE EXCEL AKTARIM MODALI -->
+    <div class="modal-overlay" id="reportModal">
+        <div class="modal-box large">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; flex-wrap: wrap; gap: 10px;">
+                <h3 style="font-size: 1.2rem;">📊 Sevkiyat Raporu ve Excel Çıktısı</h3>
+                <button class="btn btn-outline btn-sm" onclick="closeReportModal()">❌ Kapat</button>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 16px;">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <label style="font-weight: 600; font-size: 0.9rem;">Rapor Tarihi:</label>
+                    <input type="date" id="reportDatePicker" onchange="renderReportModalData()">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="setReportToday()">Bugün</button>
+                </div>
+                <button type="button" class="btn btn-success btn-sm" onclick="exportReportToExcel()">📥 Excel Olarak Çek (.CSV)</button>
+            </div>
+
+            <div id="reportModalBody"></div>
+        </div>
+    </div>
 
     <!-- FİYAT GÜNCELLEME ŞİFRE MODALI (ŞİFRE: 25) -->
     <div class="modal-overlay" id="priceAuthModal">
@@ -1020,7 +1057,11 @@
             }
         });
 
-        document.getElementById("historyDateFilter").value = new Date().toISOString().split('T')[0];
+        function getTodayDateString() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        document.getElementById("historyDateFilter").value = getTodayDateString();
 
         // FIREBASE'DEN CANLI VERİ VE FİYATLARI DİNLEME
         const shipmentsRef = ref(db, "sevkiyatlar");
@@ -1041,6 +1082,266 @@
                 havaleDilmePrices: {}
             };
         });
+
+        // --- RAPORLA ŞİFRE KONTROLÜ (ŞİFRE: 20) ---
+        window.promptReportPassword = function() {
+            const pwdInput = document.getElementById("reportAuthPasswordInput");
+            pwdInput.value = "";
+            document.getElementById("reportAuthModal").classList.add("active");
+            setTimeout(() => pwdInput.focus(), 150);
+        };
+
+        window.closeReportAuthModal = function() {
+            document.getElementById("reportAuthModal").classList.remove("active");
+        };
+
+        window.verifyReportPassword = function() {
+            const pwd = document.getElementById("reportAuthPasswordInput").value.trim();
+            if (pwd === "20") {
+                closeReportAuthModal();
+                openReportModal();
+            } else {
+                showAlert("Hatalı Şifre", "Rapor şifresi yanlış!");
+                document.getElementById("reportAuthPasswordInput").value = "";
+                document.getElementById("reportAuthPasswordInput").focus();
+            }
+        };
+
+        window.openReportModal = function() {
+            const currentFilterDate = document.getElementById("historyDateFilter").value || getTodayDateString();
+            document.getElementById("reportDatePicker").value = currentFilterDate;
+            renderReportModalData();
+            document.getElementById("reportModal").classList.add("active");
+        };
+
+        window.closeReportModal = function() {
+            document.getElementById("reportModal").classList.remove("active");
+        };
+
+        window.setReportToday = function() {
+            document.getElementById("reportDatePicker").value = getTodayDateString();
+            renderReportModalData();
+        };
+
+        function getShipmentsForDate(dateStr) {
+            const targetDate = dateStr || getTodayDateString();
+            return Object.keys(allShipments)
+                .map(k => ({ id: k, ...allShipments[k] }))
+                .filter(item => item.dateStr === targetDate)
+                .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+        }
+
+        function calculateProductPaymentAmounts(prod) {
+            const exRate = globalPrices.exchangeRate || 0;
+            const cashRate = globalPrices.cashRate || 0;
+            const kdvRate = globalPrices.kdvRate || 0;
+            const prices = globalPrices.prices || {};
+            const dilmePrices = globalPrices.dilmePrices || {};
+            const havalePrices = globalPrices.havalePrices || {};
+            const havaleDilmePrices = globalPrices.havaleDilmePrices || {};
+
+            let generalObj = { val: 0, cur: 'USD', unit: 'TON' };
+            let havaleObj = { val: 0, cur: 'USD', unit: 'TON' };
+            const kalStr = (prod.kalinlik !== null && prod.kalinlik !== undefined && prod.kalinlik !== '') ? prod.kalinlik : '-';
+
+            if (prod.name === "DİLME SAC" && kalStr !== '-') {
+                generalObj = lookupDilmePrice(kalStr, dilmePrices);
+                havaleObj = lookupDilmePrice(kalStr, havaleDilmePrices);
+            } else {
+                const pObj = prices[prod.name];
+                if (pObj) {
+                    generalObj = (typeof pObj === 'object') ? pObj : { val: pObj, cur: 'USD', unit: 'TON' };
+                }
+                const hObj = havalePrices[prod.name];
+                if (hObj) {
+                    havaleObj = (typeof hObj === 'object') ? hObj : { val: hObj, cur: 'USD', unit: 'TON' };
+                }
+            }
+
+            const kg = Number(prod.agirlik) || 0;
+            const yalinTL = computeLineTL(kg, generalObj, exRate);
+            const indirimliTL = yalinTL * (1 + (cashRate / 100));
+            const tekCekimTL = yalinTL * (1 + (kdvRate / 100));
+            const rawHavaleTL = computeLineTL(kg, havaleObj, exRate);
+            const havaleTL = rawHavaleTL * (1 + (kdvRate / 100));
+            const taksitliTL = tekCekimTL * 1.07;
+
+            return {
+                indirimliTL,
+                tekCekimTL,
+                havaleTL,
+                taksitliTL
+            };
+        }
+
+        window.renderReportModalData = function() {
+            const picker = document.getElementById("reportDatePicker");
+            if (!picker.value) {
+                picker.value = getTodayDateString();
+            }
+            const targetDate = picker.value;
+            const list = getShipmentsForDate(targetDate);
+            const container = document.getElementById("reportModalBody");
+
+            if (list.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:24px;">${targetDate} tarihine ait sevkiyat kaydı bulunamadı.</p>`;
+                return;
+            }
+
+            const totalKg = list.reduce((acc, s) => acc + (s.totalKg || 0), 0);
+            const totalPieces = list.reduce((acc, s) => acc + (s.totalPieces || (s.products ? s.products.length : 0)), 0);
+
+            let detailRows = '';
+            list.forEach((s, sIdx) => {
+                const prods = s.products && s.products.length > 0 ? s.products : [{ name: '-', en: null, kalinlik: null, agirlik: s.totalKg || 0 }];
+                prods.forEach((p, pIdx) => {
+                    detailRows += `
+                        <tr>
+                            <td>${sIdx + 1}.${pIdx + 1}</td>
+                            <td>${s.timeStr || '-'}</td>
+                            <td><strong>${s.firma}</strong></td>
+                            <td>${s.plaka}</td>
+                            <td>${s.temsilci}</td>
+                            <td>${p.name}</td>
+                            <td>${p.en ? p.en + ' mm' : '-'}</td>
+                            <td>${p.kalinlik ? p.kalinlik + ' mm' : '-'}</td>
+                            <td><strong>${(p.agirlik || 0).toLocaleString('tr-TR')} KG</strong></td>
+                        </tr>
+                    `;
+                });
+            });
+
+            container.innerHTML = `
+                <div class="stats-container" style="margin-bottom:14px;">
+                    <div class="stat-card">
+                        <div class="val">${list.length}</div>
+                        <div class="lbl">Sevkiyat Sayısı (${targetDate})</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="val">${totalPieces}</div>
+                        <div class="lbl">Toplam Ürün Kalemi</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="val" style="color:var(--success);">${totalKg.toLocaleString('tr-TR')} KG</div>
+                        <div class="lbl">Günlük Toplam Ağırlık</div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Saat</th>
+                                <th>Müşteri Firma</th>
+                                <th>Plaka</th>
+                                <th>Temsilci</th>
+                                <th>Ürün</th>
+                                <th>En</th>
+                                <th>Kalınlık</th>
+                                <th>Ağırlık</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${detailRows}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        };
+
+        window.exportReportToExcel = function() {
+            const picker = document.getElementById("reportDatePicker");
+            const targetDate = (picker && picker.value) ? picker.value : getTodayDateString();
+            const list = getShipmentsForDate(targetDate);
+
+            if (list.length === 0) {
+                showAlert("Kayıt Yok", `${targetDate} tarihi için Excel'e aktarılacak sevkiyat bulunamadı.`);
+                return;
+            }
+
+            const escapeCsv = (val) => {
+                const str = String(val === null || val === undefined ? '' : val).replace(/"/g, '""');
+                return `"${str}"`;
+            };
+
+            const formatNum = (n) => (Number(n) || 0).toFixed(2).replace('.', ',');
+
+            const headers = [
+                "Tarih",
+                "Saat",
+                "Durum",
+                "Müşteri Firma",
+                "Araç Plakası",
+                "Müşteri Temsilcisi",
+                "Ürün İsmi",
+                "En (mm)",
+                "Kalınlık (mm)",
+                "Ağırlık (KG)",
+                "İndirimli (TL)",
+                "Tek Çekim (TL)",
+                "Havale (TL)",
+                "Taksitli (TL)"
+            ];
+
+            const lines = [headers.map(escapeCsv).join(";")];
+            let dayTotalKg = 0;
+            let dayTotalIndirimli = 0;
+            let dayTotalTekCekim = 0;
+            let dayTotalHavale = 0;
+            let dayTotalTaksitli = 0;
+
+            list.forEach((s) => {
+                const durumText = s.printed ? "Yazdırıldı" : "Beklemede";
+                const prods = s.products && s.products.length > 0 ? s.products : [{ name: '-', en: '', kalinlik: '', agirlik: s.totalKg || 0 }];
+                prods.forEach((p) => {
+                    const kg = Number(p.agirlik) || 0;
+                    const pay = calculateProductPaymentAmounts(p);
+
+                    dayTotalKg += kg;
+                    dayTotalIndirimli += pay.indirimliTL;
+                    dayTotalTekCekim += pay.tekCekimTL;
+                    dayTotalHavale += pay.havaleTL;
+                    dayTotalTaksitli += pay.taksitliTL;
+
+                    lines.push([
+                        s.dateStr || targetDate,
+                        s.timeStr || '-',
+                        durumText,
+                        s.firma || '-',
+                        s.plaka || '-',
+                        s.temsilci || '-',
+                        p.name || '-',
+                        p.en || '-',
+                        p.kalinlik || '-',
+                        kg.toString().replace('.', ','),
+                        formatNum(pay.indirimliTL),
+                        formatNum(pay.tekCekimTL),
+                        formatNum(pay.havaleTL),
+                        formatNum(pay.taksitliTL)
+                    ].map(escapeCsv).join(";"));
+                });
+            });
+
+            lines.push([
+                "", "", "", "", "", "", "", "", "GENEL TOPLAM",
+                dayTotalKg.toString().replace('.', ','),
+                formatNum(dayTotalIndirimli),
+                formatNum(dayTotalTekCekim),
+                formatNum(dayTotalHavale),
+                formatNum(dayTotalTaksitli)
+            ].map(escapeCsv).join(";"));
+
+            const csvContent = "\uFEFF" + lines.join("\r\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute("download", `Sevkiyat_Raporu_${targetDate}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        };
 
         // --- FİYAT GÜNCELLEME ŞİFRE KONTROLÜ (ŞİFRE: 25) ---
         window.promptPricePassword = function() {
@@ -1896,7 +2197,11 @@
 
         // --- 5. ADIM: RAPOR VE HESAPLA BUTONU ---
         window.renderHistoryList = function() {
-            const selectedDate = document.getElementById("historyDateFilter").value;
+            const dateInput = document.getElementById("historyDateFilter");
+            if (!dateInput.value) {
+                dateInput.value = getTodayDateString();
+            }
+            const selectedDate = dateInput.value;
             const container = document.getElementById("historyListContainer");
 
             const keys = Object.keys(allShipments);
