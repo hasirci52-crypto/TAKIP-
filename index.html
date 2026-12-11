@@ -473,6 +473,7 @@
             }
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -716,7 +717,7 @@
                     <input type="date" id="reportDatePicker" onchange="renderReportModalData()">
                     <button type="button" class="btn btn-outline btn-sm" onclick="setReportToday()">Bugün</button>
                 </div>
-                <button type="button" class="btn btn-success btn-sm" onclick="exportReportToExcel()">📥 Excel Olarak Çek (.CSV)</button>
+                <button type="button" class="btn btn-success btn-sm" onclick="exportReportToExcel()">📥 Excel Olarak Çek (.XLSX)</button>
             </div>
 
             <div id="reportModalBody"></div>
@@ -1268,46 +1269,39 @@
                 return;
             }
 
-            const escapeCsv = (val) => {
-                const str = String(val === null || val === undefined ? '' : val).replace(/"/g, '""');
-                return `"${str}"`;
-            };
+            if (typeof XLSX === "undefined") {
+                showAlert("Hata", "Excel kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.");
+                return;
+            }
 
             const formatMoneyTr = (n) => (Number(n) || 0).toLocaleString('tr-TR', {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             });
 
-            const formatKalinlikTr = (k) => {
-                if (k === null || k === undefined || k === '') return '-';
-                return String(k).replace('.', ',');
-            };
-
             const headers = [
                 "Tarih",
-                "Saat",
                 "Müşteri Firma",
                 "Müşteri Temsilcisi",
                 "Ürün İsmi",
-                "En (mm)",
-                "Kalınlık (mm)",
                 "Ağırlık (KG)",
                 "İndirimli (TL)",
                 "Tek Çekim (TL)",
                 "Havale (TL)",
-                "Taksitli (TL)"
+                "Taksitli (TL)",
+                "Ödeme Seçeneği"
             ];
 
-            const lines = [headers.map(escapeCsv).join(";")];
+            const rows = [headers];
             let dayTotalKg = 0;
             let dayTotalIndirimli = 0;
             let dayTotalTekCekim = 0;
             let dayTotalHavale = 0;
             let dayTotalTaksitli = 0;
-            const dateDisplay = ` ${formatTurkishDateText(targetDate)} `;
+            const dateDisplay = formatTurkishDateText(targetDate);
 
             list.forEach((s) => {
-                const prods = s.products && s.products.length > 0 ? s.products : [{ name: '-', en: '', kalinlik: '', agirlik: s.totalKg || 0 }];
+                const prods = s.products && s.products.length > 0 ? s.products : [{ name: '-', agirlik: s.totalKg || 0 }];
                 prods.forEach((p) => {
                     const kg = Number(p.agirlik) || 0;
                     const pay = calculateProductPaymentAmounts(p);
@@ -1318,42 +1312,54 @@
                     dayTotalHavale += pay.havaleTL;
                     dayTotalTaksitli += pay.taksitliTL;
 
-                    lines.push([
+                    rows.push([
                         dateDisplay,
-                        s.timeStr || '-',
                         s.firma || '-',
                         s.temsilci || '-',
                         p.name || '-',
-                        p.en || '-',
-                        formatKalinlikTr(p.kalinlik),
                         kg.toLocaleString('tr-TR'),
                         formatMoneyTr(pay.indirimliTL),
                         formatMoneyTr(pay.tekCekimTL),
                         formatMoneyTr(pay.havaleTL),
-                        formatMoneyTr(pay.taksitliTL)
-                    ].map(escapeCsv).join(";"));
+                        formatMoneyTr(pay.taksitliTL),
+                        ""
+                    ]);
                 });
             });
 
-            lines.push([
-                dateDisplay, "", "", "", "", "", "",
-                `GENEL TOPLAM: ${dayTotalKg.toLocaleString('tr-TR')} KG`,
+            rows.push([
+                dateDisplay, "", "",
+                "GENEL TOPLAM",
+                `${dayTotalKg.toLocaleString('tr-TR')} KG`,
                 formatMoneyTr(dayTotalIndirimli),
                 formatMoneyTr(dayTotalTekCekim),
                 formatMoneyTr(dayTotalHavale),
-                formatMoneyTr(dayTotalTaksitli)
-            ].map(escapeCsv).join(";"));
+                formatMoneyTr(dayTotalTaksitli),
+                ""
+            ]);
 
-            const csvContent = "\uFEFF" + lines.join("\r\n");
-            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.setAttribute("download", `Sevkiyat_Raporu_${targetDate}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+
+            // Sütun genişlikleri (%10 daha daraltılmış)
+            const baseWidths = [16, 30, 24, 26, 18, 20, 20, 20, 20, 26];
+            ws["!cols"] = baseWidths.map(w => ({ wch: Math.max(8, Math.round(w * 1.17 * 0.75 * 0.90)) }));
+
+            const lastOptionRow = rows.length - 1;
+            if (lastOptionRow >= 2) {
+                ws["!dataValidation"] = [
+                    {
+                        sqref: `J2:J${lastOptionRow}`,
+                        type: "list",
+                        allowBlank: true,
+                        showDropDown: false,
+                        formula1: '"İndirimli,Taksitli,Havale,Tek Çekim"'
+                    }
+                ];
+            }
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Sevkiyat Raporu");
+            XLSX.writeFile(wb, `Sevkiyat_Raporu_${targetDate}.xlsx`);
         };
 
         // --- FİYAT GÜNCELLEME ŞİFRE KONTROLÜ (ŞİFRE: 25) ---
