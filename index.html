@@ -430,7 +430,7 @@
         }
 
         .modal-box.large {
-            max-width: 900px;
+            max-width: 960px;
             text-align: left;
         }
 
@@ -716,15 +716,15 @@
         </div>
     </div>
 
-    <!-- ÜRÜN FİYATLARI, KUR, İNDİRİMLİ VE KDV GÜNCELLEME MODALI -->
+    <!-- ÜRÜN FİYATLARI, KUR, İNDİRİMLİ, KDV VE HAVALE GÜNCELLEME MODALI -->
     <div class="modal-overlay" id="priceModal">
         <div class="modal-box large">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
-                <h3 style="font-size: 1.2rem;">⚙️ Fiyat, Kur, İndirimli ve KDV Ayarları</h3>
+                <h3 style="font-size: 1.2rem;">⚙️ Fiyat, Kur, İndirimli, KDV ve Havale Ayarları</h3>
                 <button class="btn btn-outline btn-sm" onclick="closePriceModal()">❌ Kapat</button>
             </div>
             <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
-                Fiyat girerken para birimini <strong>($ / ₺)</strong> ve birimi <strong>(Ton / KG)</strong> kolayca seçebilirsiniz.
+                Genel fiyatlar, Havale fiyatları, kur, indirimli ve KDV oranlarını buradan ayarlayabilirsiniz.
             </p>
 
             <div style="margin-bottom: 20px; background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid var(--border-color); display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px;">
@@ -742,7 +742,7 @@
                 </div>
             </div>
 
-            <h4 style="margin-bottom: 10px; color: var(--primary);">🔹 Dilme Sac Kalınlık Fiyatları</h4>
+            <h4 style="margin-bottom: 10px; color: var(--primary);">🔹 Dilme Sac Kalınlık Fiyatları (Genel)</h4>
             <div style="background: #eff6ff; padding: 14px; border-radius: 8px; border: 1px solid #bfdbfe; margin-bottom: 20px;" class="form-grid">
                 <div class="form-group">
                     <label>0.45 mm Fiyatı</label>
@@ -794,13 +794,66 @@
                 </div>
             </div>
 
-            <h4 style="margin-bottom: 10px;">Diğer Ürün Fiyatları</h4>
-            <div class="table-responsive" style="max-height: 220px; overflow-y: auto;">
+            <h4 style="margin-bottom: 10px; color: var(--success);">🏦 Havale Özel Fiyatları (Dilme Sac Kalınlıkları)</h4>
+            <div style="background: #f0fdf4; padding: 14px; border-radius: 8px; border: 1px solid #bbf7d0; margin-bottom: 20px;" class="form-grid">
+                <div class="form-group">
+                    <label>0.45 mm Havale</label>
+                    <div class="price-input-row">
+                        <input type="number" id="h_ds_045" placeholder="Değer" step="any">
+                        <select id="h_ds_045_cur"><option value="USD">$</option><option value="TL">₺</option></select>
+                        <select id="h_ds_045_unit"><option value="TON">Ton</option><option value="KG">KG</option></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>0.50 mm Havale</label>
+                    <div class="price-input-row">
+                        <input type="number" id="h_ds_050" placeholder="Değer" step="any">
+                        <select id="h_ds_050_cur"><option value="USD">$</option><option value="TL">₺</option></select>
+                        <select id="h_ds_050_unit"><option value="TON">Ton</option><option value="KG">KG</option></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>0.55 mm Havale</label>
+                    <div class="price-input-row">
+                        <input type="number" id="h_ds_055" placeholder="Değer" step="any">
+                        <select id="h_ds_055_cur"><option value="USD">$</option><option value="TL">₺</option></select>
+                        <select id="h_ds_055_unit"><option value="TON">Ton</option><option value="KG">KG</option></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>0.60 - 0.65 mm Havale</label>
+                    <div class="price-input-row">
+                        <input type="number" id="h_ds_060_065" placeholder="Değer" step="any">
+                        <select id="h_ds_060_065_cur"><option value="USD">$</option><option value="TL">₺</option></select>
+                        <select id="h_ds_060_065_unit"><option value="TON">Ton</option><option value="KG">KG</option></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>0.70 - 0.75 mm Havale</label>
+                    <div class="price-input-row">
+                        <input type="number" id="h_ds_070_075" placeholder="Değer" step="any">
+                        <select id="h_ds_070_075_cur"><option value="USD">$</option><option value="TL">₺</option></select>
+                        <select id="h_ds_070_075_unit"><option value="TON">Ton</option><option value="KG">KG</option></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>0.80 - 2.00 mm Havale</label>
+                    <div class="price-input-row">
+                        <input type="number" id="h_ds_080_200" placeholder="Değer" step="any">
+                        <select id="h_ds_080_200_cur"><option value="USD">$</option><option value="TL">₺</option></select>
+                        <select id="h_ds_080_200_unit"><option value="TON">Ton</option><option value="KG">KG</option></select>
+                    </div>
+                </div>
+            </div>
+
+            <h4 style="margin-bottom: 10px;">Diğer Ürün Fiyatları (Genel & Havale)</h4>
+            <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
                 <table id="priceTableInputs">
                     <thead>
                         <tr>
                             <th>Ürün İsmi</th>
-                            <th>Fiyat, Birim ve Tipi ($/₺ - Ton/KG)</th>
+                            <th>Genel Fiyat ($/₺ - Ton/KG)</th>
+                            <th>Havale Fiyatı ($/₺ - Ton/KG)</th>
                         </tr>
                     </thead>
                     <tbody id="priceTableBody">
@@ -978,7 +1031,15 @@
 
         const settingsRef = ref(db, "ayarlar");
         onValue(settingsRef, (snapshot) => {
-            globalPrices = snapshot.val() || { exchangeRate: 0, cashRate: 0, kdvRate: 0, prices: {}, dilmePrices: {} };
+            globalPrices = snapshot.val() || {
+                exchangeRate: 0,
+                cashRate: 0,
+                kdvRate: 0,
+                prices: {},
+                dilmePrices: {},
+                havalePrices: {},
+                havaleDilmePrices: {}
+            };
         });
 
         // --- FİYAT GÜNCELLEME ŞİFRE KONTROLÜ (ŞİFRE: 25) ---
@@ -1039,44 +1100,42 @@
             document.getElementById("modalKdvRate").value = globalPrices.kdvRate || "";
             
             const dPrices = globalPrices.dilmePrices || {};
+            const hDPrices = globalPrices.havaleDilmePrices || {};
             
-            const setDilmeField = (key, prefix) => {
-                const item = dPrices[key];
+            const setPriceField = (sourceObj, key, prefix) => {
+                const item = sourceObj[key];
                 document.getElementById(prefix).value = (item && item.val !== undefined) ? item.val : (typeof item === 'number' ? item : "");
                 document.getElementById(prefix + "_cur").value = (item && item.cur) ? item.cur : "USD";
                 document.getElementById(prefix + "_unit").value = (item && item.unit) ? item.unit : "TON";
             };
 
-            setDilmeField("045", "ds_045");
-            setDilmeField("050", "ds_050");
-            setDilmeField("055", "ds_055");
-            setDilmeField("060_065", "ds_060_065");
-            setDilmeField("070_075", "ds_070_075");
-            setDilmeField("080_200", "ds_080_200");
+            const keys = ["045", "050", "055", "060_065", "070_075", "080_200"];
+            keys.forEach(k => {
+                setPriceField(dPrices, k, "ds_" + k);
+                setPriceField(hDPrices, k, "h_ds_" + k);
+            });
 
             const tbody = document.getElementById("priceTableBody");
             const currentPrices = globalPrices.prices || {};
+            const currentHavalePrices = globalPrices.havalePrices || {};
             
             tbody.innerHTML = standardProductsList.map(prod => {
-                const pObj = currentPrices[prod];
-                let pVal = "";
-                let pCur = "USD";
-                let pUnit = "TON";
-                if (pObj !== undefined && pObj !== null) {
-                    if (typeof pObj === 'object') {
-                        pVal = pObj.val !== undefined ? pObj.val : "";
-                        pCur = pObj.cur || "USD";
-                        pUnit = pObj.unit || "TON";
-                    } else {
-                        pVal = pObj;
-                    }
-                }
+                const pObj = currentPrices[prod] || {};
+                const pVal = pObj.val !== undefined ? pObj.val : (typeof pObj === 'number' ? pObj : "");
+                const pCur = pObj.cur || "USD";
+                const pUnit = pObj.unit || "TON";
+
+                const hObj = currentHavalePrices[prod] || {};
+                const hVal = hObj.val !== undefined ? hObj.val : (typeof hObj === 'number' ? hObj : "");
+                const hCur = hObj.cur || "USD";
+                const hUnit = hObj.unit || "TON";
+
                 return `
                     <tr>
                         <td><strong>${prod}</strong></td>
                         <td>
                             <div class="price-input-row">
-                                <input type="number" class="price-input-val" data-product="${prod}" value="${pVal}" placeholder="Değer" step="any">
+                                <input type="number" class="price-input-val" data-product="${prod}" value="${pVal}" placeholder="Genel" step="any">
                                 <select class="price-input-cur" data-product="${prod}">
                                     <option value="USD" ${pCur === 'USD' ? 'selected' : ''}>$</option>
                                     <option value="TL" ${pCur === 'TL' ? 'selected' : ''}>₺</option>
@@ -1084,6 +1143,19 @@
                                 <select class="price-input-unit" data-product="${prod}">
                                     <option value="TON" ${pUnit === 'TON' ? 'selected' : ''}>Ton</option>
                                     <option value="KG" ${pUnit === 'KG' ? 'selected' : ''}>KG</option>
+                                </select>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="price-input-row">
+                                <input type="number" class="havale-input-val" data-product="${prod}" value="${hVal}" placeholder="Havale" step="any">
+                                <select class="havale-input-cur" data-product="${prod}">
+                                    <option value="USD" ${hCur === 'USD' ? 'selected' : ''}>$</option>
+                                    <option value="TL" ${hCur === 'TL' ? 'selected' : ''}>₺</option>
+                                </select>
+                                <select class="havale-input-unit" data-product="${prod}">
+                                    <option value="TON" ${hUnit === 'TON' ? 'selected' : ''}>Ton</option>
+                                    <option value="KG" ${hUnit === 'KG' ? 'selected' : ''}>KG</option>
                                 </select>
                             </div>
                         </td>
@@ -1103,23 +1175,33 @@
             const cashRate = parseFloat(document.getElementById("modalCashRate").value) || 0;
             const kdvRate = parseFloat(document.getElementById("modalKdvRate").value) || 0;
             
-            const getDilmeData = (prefix) => ({
+            const getFieldData = (prefix) => ({
                 val: parseFloat(document.getElementById(prefix).value) || 0,
                 cur: document.getElementById(prefix + "_cur").value,
                 unit: document.getElementById(prefix + "_unit").value
             });
 
             const dilmePrices = {
-                "045": getDilmeData("ds_045"),
-                "050": getDilmeData("ds_050"),
-                "055": getDilmeData("ds_055"),
-                "060_065": getDilmeData("ds_060_065"),
-                "070_075": getDilmeData("ds_070_075"),
-                "080_200": getDilmeData("ds_080_200")
+                "045": getFieldData("ds_045"),
+                "050": getFieldData("ds_050"),
+                "055": getFieldData("ds_055"),
+                "060_065": getFieldData("ds_060_065"),
+                "070_075": getFieldData("ds_070_075"),
+                "080_200": getFieldData("ds_080_200")
+            };
+
+            const havaleDilmePrices = {
+                "045": getFieldData("h_ds_045"),
+                "050": getFieldData("h_ds_050"),
+                "055": getFieldData("h_ds_055"),
+                "060_065": getFieldData("h_ds_060_065"),
+                "070_075": getFieldData("h_ds_070_075"),
+                "080_200": getFieldData("h_ds_080_200")
             };
 
             const valInputs = document.querySelectorAll(".price-input-val");
             const newPrices = {};
+            const newHavalePrices = {};
 
             valInputs.forEach(inp => {
                 const prodName = inp.getAttribute("data-product");
@@ -1130,6 +1212,15 @@
                     cur: curSel,
                     unit: unitSel
                 };
+
+                const hInp = document.querySelector(`.havale-input-val[data-product="${prodName}"]`);
+                const hCurSel = document.querySelector(`.havale-input-cur[data-product="${prodName}"]`).value;
+                const hUnitSel = document.querySelector(`.havale-input-unit[data-product="${prodName}"]`).value;
+                newHavalePrices[prodName] = {
+                    val: parseFloat(hInp.value) || 0,
+                    cur: hCurSel,
+                    unit: hUnitSel
+                };
             });
 
             const settingsData = {
@@ -1137,12 +1228,14 @@
                 cashRate: cashRate,
                 kdvRate: kdvRate,
                 dilmePrices: dilmePrices,
-                prices: newPrices
+                prices: newPrices,
+                havaleDilmePrices: havaleDilmePrices,
+                havalePrices: newHavalePrices
             };
 
             set(ref(db, "ayarlar"), settingsData)
                 .then(() => {
-                    showAlert("Başarılı", "Fiyatlar, kur, birimler ve oranlar başarıyla kaydedildi.");
+                    showAlert("Başarılı", "Fiyatlar, havale fiyatları, kur, birimler ve oranlar başarıyla kaydedildi.");
                     closePriceModal();
                 })
                 .catch(err => {
@@ -1151,8 +1244,8 @@
         };
 
         // --- DİLME SAC KALINLIĞINA GÖRE FİYAT VE BİRİM BULUCU ---
-        function getDilmeSacPriceObj(kalinlik, dilmePrices) {
-            if (!kalinlik || !dilmePrices) return { val: 0, cur: 'USD', unit: 'TON' };
+        function lookupDilmePrice(kalinlik, sourceObj) {
+            if (!kalinlik || !sourceObj) return { val: 0, cur: 'USD', unit: 'TON' };
             const k = parseFloat(kalinlik);
 
             let key = "";
@@ -1163,15 +1256,27 @@
             else if (k >= 0.699 && k <= 0.751) key = "070_075";
             else if (k >= 0.799 && k <= 2.001) key = "080_200";
 
-            if (key && dilmePrices[key]) {
-                const item = dilmePrices[key];
+            if (key && sourceObj[key]) {
+                const item = sourceObj[key];
                 if (typeof item === 'object') return { val: item.val || 0, cur: item.cur || 'USD', unit: item.unit || 'TON' };
                 return { val: item || 0, cur: 'USD', unit: 'TON' };
             }
             return { val: 0, cur: 'USD', unit: 'TON' };
         }
 
-        // --- HESAPLAMA MOTORU (ŞİFRE ONAYI SONRASI ÇALIŞIR) ---
+        function computeLineTL(weightKg, priceObj, exRate) {
+            const unitPrice = priceObj.val || 0;
+            const unitCur = priceObj.cur || 'USD';
+            const unitType = priceObj.unit || 'TON';
+            const multiplier = (unitType === 'KG') ? weightKg : (weightKg / 1000);
+
+            if (unitCur === 'TL' || unitCur === '₺') {
+                return multiplier * unitPrice;
+            }
+            return (multiplier * unitPrice) * exRate;
+        }
+
+        // --- HESAPLAMA MOTORU (4 ÖDEME ŞEKLİ: İNDİRİMLİ, TEK ÇEKİM, HAVALE, TAKSİTLİ) ---
         function executeCalculation(id) {
             const item = allShipments[id];
             if (!item) return;
@@ -1183,6 +1288,8 @@
             const kdvRate = globalPrices.kdvRate || 0;
             const prices = globalPrices.prices || {};
             const dilmePrices = globalPrices.dilmePrices || {};
+            const havalePrices = globalPrices.havalePrices || {};
+            const havaleDilmePrices = globalPrices.havaleDilmePrices || {};
             const itemsToCalc = item.products || [];
 
             const groupedMap = new Map();
@@ -1207,56 +1314,47 @@
 
             const groupedList = Array.from(groupedMap.values());
 
-            let totalYalinTL = 0;
+            let totalIndirimliTL = 0;
+            let totalTekCekimTL = 0;
+            let totalHavaleTL = 0;
+            let totalTaksitliTL = 0;
             let rowsHtml = '';
 
             groupedList.forEach((prod, idx) => {
-                let unitPrice = 0;
-                let unitCur = 'USD';
-                let unitType = 'TON';
+                let generalObj = { val: 0, cur: 'USD', unit: 'TON' };
+                let havaleObj = { val: 0, cur: 'USD', unit: 'TON' };
 
                 if (prod.name === "DİLME SAC" && prod.kalinlik !== '-') {
-                    const pObj = getDilmeSacPriceObj(prod.kalinlik, dilmePrices);
-                    unitPrice = pObj.val;
-                    unitCur = pObj.cur;
-                    unitType = pObj.unit;
+                    generalObj = lookupDilmePrice(prod.kalinlik, dilmePrices);
+                    havaleObj = lookupDilmePrice(prod.kalinlik, havaleDilmePrices);
                 } else {
                     const pObj = prices[prod.name];
-                    if (pObj !== undefined && pObj !== null) {
-                        if (typeof pObj === 'object') {
-                            unitPrice = pObj.val !== undefined ? pObj.val : 0;
-                            unitCur = pObj.cur || 'USD';
-                            unitType = pObj.unit || 'TON';
-                        } else {
-                            unitPrice = pObj;
-                            unitCur = 'USD';
-                            unitType = 'TON';
-                        }
+                    if (pObj) {
+                        generalObj = (typeof pObj === 'object') ? pObj : { val: pObj, cur: 'USD', unit: 'TON' };
+                    }
+                    const hObj = havalePrices[prod.name];
+                    if (hObj) {
+                        havaleObj = (typeof hObj === 'object') ? hObj : { val: hObj, cur: 'USD', unit: 'TON' };
                     }
                 }
 
-                const multiplier = (unitType === 'KG') ? prod.agirlik : (prod.agirlik / 1000);
-                
-                let lineYalinTL = 0;
-                if (unitCur === 'TL' || unitCur === '₺') {
-                    lineYalinTL = multiplier * unitPrice;
-                } else {
-                    const lineUSD = multiplier * unitPrice;
-                    lineYalinTL = lineUSD * exRate;
-                }
+                const yalinTL = computeLineTL(prod.agirlik, generalObj, exRate);
+                const lineIndirimliTL = yalinTL * (1 + (cashRate / 100));
+                const lineTekCekimTL = yalinTL * (1 + (kdvRate / 100));
 
-                totalYalinTL += lineYalinTL;
+                const rawHavaleTL = computeLineTL(prod.agirlik, havaleObj, exRate);
+                const lineHavaleTL = rawHavaleTL * (1 + (kdvRate / 100));
 
-                const lineCashTL = lineYalinTL * (1 + (cashRate / 100)); 
-                const lineKdvTL = lineYalinTL * (1 + (kdvRate / 100)); 
+                const lineTaksitliTL = lineTekCekimTL * 1.07;
+
+                totalIndirimliTL += lineIndirimliTL;
+                totalTekCekimTL += lineTekCekimTL;
+                totalHavaleTL += lineHavaleTL;
+                totalTaksitliTL += lineTaksitliTL;
 
                 const kalemBadge = prod.kalemAdedi > 1 
                     ? `<span style="background:#dbeafe; color:#1e40af; font-size:0.75rem; padding:2px 6px; border-radius:10px; margin-left:4px; font-weight:bold;">${prod.kalemAdedi} Kalem Birleştirildi</span>` 
                     : '';
-
-                const curSymbol = (unitCur === 'TL' || unitCur === '₺') ? '₺' : '$';
-                const unitText = (unitType === 'KG') ? '/KG' : '/Ton';
-                const formattedPriceDisplay = `${curSymbol}${unitPrice.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ${unitText}`;
 
                 rowsHtml += `
                     <tr>
@@ -1267,23 +1365,32 @@
                             ${kalemBadge}
                         </td>
                         <td><strong>${prod.agirlik.toLocaleString('tr-TR')} KG</strong></td>
-                        <td>${formattedPriceDisplay}</td>
-                        <td>₺${lineYalinTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-                        ${cashRate > 0 ? `<td>₺${lineCashTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>` : ''}
-                        ${kdvRate > 0 ? `<td><strong>₺${lineKdvTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></td>` : ''}
+                        <td>₺${lineIndirimliTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td><strong>₺${lineTekCekimTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></td>
+                        <td>₺${lineHavaleTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td>₺${lineTaksitliTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                     </tr>
                 `;
             });
 
-            const totalCashTL = totalYalinTL * (1 + (cashRate / 100));
-            const totalKdvTL = totalYalinTL * (1 + (kdvRate / 100));
-
             let html = `
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid var(--border-color);">
-                    <div><strong>Döviz Kuru:</strong> ${exRate > 0 ? exRate.toLocaleString('tr-TR') + ' TL' : 'Gerekli Değil'}</div>
-                    <div><strong>Yalın TL Toplam:</strong> <span style="color:var(--primary); font-weight:bold;">₺${totalYalinTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span></div>
-                    ${cashRate > 0 ? `<div><strong>İndirimli (+%${cashRate}):</strong> <span style="color:var(--warning); font-weight:bold;">₺${totalCashTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span></div>` : ''}
-                    ${kdvRate > 0 ? `<div><strong>KDV Dahil (+%${kdvRate}):</strong> <span style="color:var(--success); font-weight:bold; font-size: 1.1rem;">₺${totalKdvTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span></div>` : ''}
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <div style="background:#fff; padding:10px; border-radius:8px; border:1px solid var(--border-color);">
+                        <div style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">1. İNDİRİMLİ</div>
+                        <div style="color:var(--warning); font-weight:800; font-size:1.1rem;">₺${totalIndirimliTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                    </div>
+                    <div style="background:#fff; padding:10px; border-radius:8px; border:1px solid var(--border-color);">
+                        <div style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">2. TEK ÇEKİM</div>
+                        <div style="color:var(--success); font-weight:800; font-size:1.1rem;">₺${totalTekCekimTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                    </div>
+                    <div style="background:#fff; padding:10px; border-radius:8px; border:1px solid var(--border-color);">
+                        <div style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">3. HAVALE</div>
+                        <div style="color:var(--primary); font-weight:800; font-size:1.1rem;">₺${totalHavaleTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                    </div>
+                    <div style="background:#fff; padding:10px; border-radius:8px; border:1px solid var(--border-color);">
+                        <div style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">4. TAKSİTLİ (+%7)</div>
+                        <div style="color:var(--text-main); font-weight:800; font-size:1.1rem;">₺${totalTaksitliTL.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                    </div>
                 </div>
 
                 <div class="table-responsive">
@@ -1293,10 +1400,10 @@
                                 <th>#</th>
                                 <th>Ürün İsmi & Kalınlık</th>
                                 <th>Toplam Ağırlık</th>
-                                <th>Birim Fiyatı</th>
-                                <th>Yalın Tutar (TL)</th>
-                                ${cashRate > 0 ? `<th>İndirimli +%${cashRate} (TL)</th>` : ''}
-                                ${kdvRate > 0 ? `<th>KDV Dahil +%${kdvRate} (TL)</th>` : ''}
+                                <th>İndirimli</th>
+                                <th>Tek Çekim</th>
+                                <th>Havale</th>
+                                <th>Taksitli</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -1787,7 +1894,7 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // --- 5. ADIM: RAPOR VE HESAPla BUTONU ---
+        // --- 5. ADIM: RAPOR VE HESAPLA BUTONU ---
         window.renderHistoryList = function() {
             const selectedDate = document.getElementById("historyDateFilter").value;
             const container = document.getElementById("historyListContainer");
